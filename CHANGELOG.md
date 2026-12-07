@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.1](https://github.com/oaknational/oak-curriculum-api/compare/v1.3.0...v1.3.1) (2026-12-07)
+
+### Bug Fixes
+
+* connect directly to Postgres instead of Prisma Accelerate ([7e2d704](https://github.com/oaknational/oak-curriculum-api/commit/7e2d704db0603abdd16585551551c970d653c804))
+
 ## [1.3.0](https://github.com/oaknational/oak-curriculum-api/compare/v1.2.0...v1.3.0) (2026-11-27)
 
 ### Features
