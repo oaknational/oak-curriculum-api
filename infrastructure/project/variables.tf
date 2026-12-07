@@ -61,20 +61,6 @@ variable "OAK_GRAPHQL_SECRET_PROD" {
   nullable    = false
 }
 
-variable "PRISMA_ACCELERATE_DATABASE_URL_PREVIEW" {
-  description = "Deprecated: unused since the move off Prisma Accelerate. Remove once DATABASE_URL_PREVIEW is live"
-  type        = string
-  sensitive   = true
-  nullable    = false
-}
-
-variable "PRISMA_ACCELERATE_DATABASE_URL_PROD" {
-  description = "Deprecated: unused since the move off Prisma Accelerate. Remove once DATABASE_URL_PROD is live"
-  type        = string
-  sensitive   = true
-  nullable    = false
-}
-
 variable "DATABASE_URL_PREVIEW" {
   description = "Postgres connection string for the preview environment"
   type        = string
