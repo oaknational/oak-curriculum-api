@@ -1,20 +1,26 @@
 import { describe, expect, test } from 'vitest';
 import { makeCaller } from './helper';
 
-test('fetch transcripts from AI project', { timeout: 15 * 1000 }, async () => {
-  const caller = makeCaller({
-    user: 1,
-  });
+// The database only accepts connections from allowlisted IPs, which CI runners
+// aren't, so this runs only where DATABASE_URL is set
+test.skipIf(!process.env.DATABASE_URL)(
+  'fetch transcripts from AI project',
+  { timeout: 15 * 1000 },
+  async () => {
+    const caller = makeCaller({
+      user: 1,
+    });
 
-  const res = await caller.searchTranscripts.searchTranscripts({
-    q: 'who were the romans?',
-  });
+    const res = await caller.searchTranscripts.searchTranscripts({
+      q: 'who were the romans?',
+    });
 
-  expect(Array.isArray(res)).toBe(true);
-  const first = res[0];
-  expect(typeof first.lessonTitle).toBe('string');
-  expect(first.transcriptSnippet?.toLowerCase()).toContain('romans');
-});
+    expect(Array.isArray(res)).toBe(true);
+    const first = res[0];
+    expect(typeof first.lessonTitle).toBe('string');
+    expect(first.transcriptSnippet?.toLowerCase()).toContain('romans');
+  },
+);
 
 describe('GET /lessons/{lesson}/transcript', () => {
   // The content view carries legacy lessons, none of which has a transcript,

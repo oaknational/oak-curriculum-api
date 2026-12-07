@@ -1,14 +1,14 @@
 // note: this a subset of the schema from ai-beta project only including the relevant models
 
 generator client {
-  provider        = "prisma-client-js"
+  provider        = "prisma-client"
+  output          = "./generated/prisma"
   previewFeatures = ["postgresqlExtensions"]
 }
 
+// The app connects through the pg pool in src/lib/db.ts
 datasource db {
   provider = "postgresql"
-  url      = env("PRISMA_ACCELERATE_DATABASE_URL")
-  // directUrl = env("DIRECT_DATABASE_URL")
 }
 
 model Snippet {

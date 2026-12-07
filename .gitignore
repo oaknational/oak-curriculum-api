@@ -59,3 +59,6 @@ bin/claude-runner.sh
 coverage/
 .vercel
 .env*
+
+# Prisma client, generated on install
+generated/

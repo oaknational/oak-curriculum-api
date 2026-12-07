@@ -79,7 +79,6 @@ Example queries: the mitochondria are the powerhouse, to be or not to be, carry 
           title: true,
           slug: true,
         },
-        cacheStrategy: { ttl: 60 * 5, swr: 60 * 2 },
       });
 
       // a snippet is transcript content, so gate it the way the transcript
