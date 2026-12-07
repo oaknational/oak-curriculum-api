@@ -37,7 +37,6 @@ jobs:
       OAK_GRAPHQL_HOST: ${{ secrets.OAK_GRAPHQL_HOST }}
       UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
       UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
-      PRISMA_ACCELERATE_DATABASE_URL: ${{ secrets.PRISMA_ACCELERATE_DATABASE_URL }}
 
     steps:
       - name: Explain skipped tests for Dependabot

@@ -62,17 +62,45 @@ variable "OAK_GRAPHQL_SECRET_PROD" {
 }
 
 variable "PRISMA_ACCELERATE_DATABASE_URL_PREVIEW" {
-  description = "Prisma accelerate database url for preview environment"
+  description = "Deprecated: unused since the move off Prisma Accelerate. Remove once DATABASE_URL_PREVIEW is live"
   type        = string
   sensitive   = true
   nullable    = false
 }
 
 variable "PRISMA_ACCELERATE_DATABASE_URL_PROD" {
-  description = "Prisma accelerate database for production environment"
+  description = "Deprecated: unused since the move off Prisma Accelerate. Remove once DATABASE_URL_PROD is live"
   type        = string
   sensitive   = true
   nullable    = false
+}
+
+variable "DATABASE_URL_PREVIEW" {
+  description = "Postgres connection string for the preview environment"
+  type        = string
+  sensitive   = true
+  nullable    = false
+}
+
+variable "DATABASE_URL_PROD" {
+  description = "Postgres connection string for the production environment"
+  type        = string
+  sensitive   = true
+  nullable    = false
+}
+
+variable "DATABASE_CA_CERT_PREVIEW" {
+  description = "PEM text of the CA that signed the preview database's certificate, when it isn't a public CA"
+  type        = string
+  sensitive   = true
+  default     = null
+}
+
+variable "DATABASE_CA_CERT_PROD" {
+  description = "PEM text of the CA that signed the production database's certificate, when it isn't a public CA"
+  type        = string
+  sensitive   = true
+  default     = null
 }
 
 variable "SANITY_AUTH_SECRET" {

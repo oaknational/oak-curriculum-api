@@ -20,6 +20,7 @@ const PROVIDED_BY_RUNTIME = new Set([
   'TEST',
   'VITEST',
   'NEXT_BUILD_ID',
+  'VERCEL',
   'VERCEL_BRANCH_URL',
   'VERCEL_DEPLOYMENT_ID',
   'VERCEL_ENV',
@@ -113,8 +114,8 @@ const missing = [...used]
   .sort((a, b) => a.localeCompare(b));
 
 // A documented variable may legitimately be consumed outside src/ and bin/ —
-// schema.prisma reads one via `env()`, the Artillery config reads another — so
-// check the whole tree before calling it unused.
+// the Artillery config reads one — so check the whole tree before calling it
+// unused.
 const tracked = execSync('git ls-files', { encoding: 'utf8' })
   .split('\n')
   .filter((f) => f && !f.startsWith('.env'));
