@@ -6,7 +6,7 @@
     "pnpm": ">=10"
   },
   "scripts": {
-    "build": "next build --webpack",
+    "build": "prisma generate && next build --webpack",
     "build-subjects": "tsx bin/build-subjects-and-key-stages.ts",
     "dev": "pnpm with-env next dev --port ${PORT:-2727} --webpack",
     "bulk": "NODE_OPTIONS='--max-old-space-size=4096' tsx bin/prepare-bulk.ts",
