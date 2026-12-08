@@ -1,6 +1,6 @@
 # Pinned by digest, not tag: a tag can be repointed by its publisher at any time.
 # Dependabot keeps the digest and the comment in step.
-FROM node:24.22.2@sha256:e7add2a490bb17d97b485b8641bd88455fff7839ade0f5eba493c3508124d413
+FROM node:24.22.3@sha256:49f7adaf9f1574bc45c20ea317139b39a59d7e758d0e93745e112fd85cb42623
 
 # enable Corepack & activate pnpm
 RUN corepack enable \
