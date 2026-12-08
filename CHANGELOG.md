@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.2](https://github.com/oaknational/oak-curriculum-api/compare/v1.3.1...v1.3.2) (2026-12-08)
+
+### Bug Fixes
+
+* stop a URL ssl param overriding the database CA ([a9d7749](https://github.com/oaknational/oak-curriculum-api/commit/a9d77499b2406148afaf394ef92ee37f87934534))
+
 ## [1.3.1](https://github.com/oaknational/oak-curriculum-api/compare/v1.3.0...v1.3.1) (2026-12-07)
 
 ### Bug Fixes
