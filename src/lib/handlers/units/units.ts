@@ -9,6 +9,7 @@ import {
   sequenceViewWhereInput,
 } from 'lib/owaClient';
 import { errorResponses } from '@/lib/errorResponses';
+import { isSubjectAllowed } from '@/lib/queryGate';
 
 import {
   doesUnitExist,
@@ -151,6 +152,11 @@ Not for: listing every unit in a key stage + subject (GET /key-stages/{keyStage}
       const sequenceData = [...res[sequenceView]].sort(
         sortSequencesByProgrammeSpecificity,
       )[0];
+
+      // validate the subject
+      if (!isSubjectAllowed(sequenceData.subject_slug)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Unit not found' });
+      }
 
       if (isUnitVariant) {
         // move the unit variant data into the root
