@@ -2,13 +2,14 @@ import type { GraphQLClient } from 'graphql-request';
 import type * as z from 'zod/v4';
 import type { Context } from '@/lib/context';
 import { protectedProcedure, v0Procedure } from '@/lib/protect';
-import { router } from '@/lib/trpc';
+import { router, type ApiMeta } from '@/lib/trpc';
 import { errorResponses } from '@/lib/errorResponses';
 import type { UnitVariantLessonsView } from 'lib/owaClient';
 import { getClient, gql, unitVariantLessonsView } from 'lib/owaClient';
 
 import {
   keyStageSubjectLessonsRequestSchema,
+  keyStageSubjectLessonsRequestSchemaV1,
   keyStageSubjectLessonsResponseSchema,
 } from './schemas';
 import { nextPageLink } from '@/lib/pagination';
@@ -30,6 +31,37 @@ Not for: checking a list of lessons you already have (POST /lessons/check-restri
 Example: keyStage=ks3, subject=maths, unit=perimeter-and-area.`;
 
 /**
+ * Where a request's unit goes in the lessons query. `/api/v0` is frozen, so its
+ * procedures write the unit into the query text, as they always have. From v1
+ * the unit is a slug, validated by `keyStageSubjectLessonsRequestSchemaV1`, and
+ * passed as a GraphQL variable.
+ */
+type UnitIn = 'v0-query-text' | 'variables';
+
+function unitFilter(
+  unit: string | null,
+  unitIn: UnitIn,
+): { declaration: string; where: string; variables: { unit?: string } } {
+  if (!unit) {
+    return { declaration: '', where: '', variables: {} };
+  }
+
+  if (unitIn === 'v0-query-text') {
+    return {
+      declaration: '',
+      where: `unit_slug: {_eq: "${unit}"}`,
+      variables: {},
+    };
+  }
+
+  return {
+    declaration: ', $unit: String',
+    where: 'unit_slug: { _eq: $unit }',
+    variables: { unit },
+  };
+}
+
+/**
  * The lesson slugs a key stage + subject check-restricted request covers, one
  * page of them, setting the `Link` header when there may be another page.
  */
@@ -37,6 +69,7 @@ async function keyStageSubjectLessonSlugs(
   client: GraphQLClient,
   input: z.infer<typeof keyStageSubjectLessonsRequestSchema>,
   ctx: Context,
+  unitIn: UnitIn,
 ): Promise<string[]> {
   const keyStage = decodeURIComponent(input.keyStage);
   const subject = decodeURIComponent(input.subject);
@@ -45,17 +78,21 @@ async function keyStageSubjectLessonSlugs(
   const offset = input.offset ?? 0;
   const limit = input.limit;
 
-  const unitFilter = unit ? `unit_slug: { _eq: $unit }` : '';
+  const {
+    declaration,
+    where,
+    variables: unitVariables,
+  } = unitFilter(unit, unitIn);
 
   const query = gql`
-      query ($filter: jsonb!, $offset: Int! $limit: Int!${unit ? ', $unit: String' : ''}) {
+      query ($filter: jsonb!, $offset: Int! $limit: Int!${declaration}) {
         ${unitVariantLessonsView}(
           where: {
             programme_fields: {
               _contains: $filter
             }
             is_legacy: { _eq: false }
-            ${unitFilter}
+            ${where}
           },
           offset: $offset,
           limit: $limit,
@@ -82,7 +119,7 @@ async function keyStageSubjectLessonSlugs(
     },
     offset,
     limit,
-    ...(unit && { unit }),
+    ...unitVariables,
   };
 
   if (keyStage === 'ks4' && subject === 'science') {
@@ -113,45 +150,52 @@ async function keyStageSubjectLessonSlugs(
   return lessons.map((lesson) => lesson.lesson_slug);
 }
 
-export const getKeyStageSubjectLessons = router({
-  getKeyStageSubjectLessons: v0Procedure
-    .meta({
-      openapi: {
-        method: 'GET',
-        tags: ['lists', 'lessons'],
-        path: '/key-stages/{keyStage}/subject/{subject}/lessons',
-        summary: 'List lessons in a key stage and subject',
-        description: `Use when you want every published lesson in a key stage + subject, grouped by unit, without programme structure or unit sequence order. Returns an array of units, each with slug, title, and the lessons inside. Pass unit to restrict to one. Supports offset/limit pagination; Link: rel="next" header signals more pages.
+const keyStageSubjectLessonsOpenApi = {
+  method: 'GET',
+  tags: ['lists', 'lessons'],
+  path: '/key-stages/{keyStage}/subject/{subject}/lessons',
+  summary: 'List lessons in a key stage and subject',
+  description: `Use when you want every published lesson in a key stage + subject, grouped by unit, without programme structure or unit sequence order. Returns an array of units, each with slug, title, and the lessons inside. Pass unit to restrict to one. Supports offset/limit pagination; Link: rel="next" header signals more pages.
 
 Not for: finding a lesson from a search term (GET /search/lessons); a single lesson's metadata (GET /lessons/{lesson}/summary); all units across a sequence (GET /sequences/{sequence}/units); units in one programme (GET /programmes/{programme}/units).
 
 Example: keyStage=ks3, subject=maths, unit=perimeter-and-area.`,
-        errorResponses,
-      },
-    })
-    .input(keyStageSubjectLessonsRequestSchema)
-    .output(keyStageSubjectLessonsResponseSchema)
-    .query(async ({ input, ctx }) => {
-      const keyStage = decodeURIComponent(input.keyStage);
-      const subject = decodeURIComponent(input.subject);
-      const unit = input.unit || null;
+  errorResponses,
+} satisfies NonNullable<ApiMeta['openapi']>;
 
-      const offset = input.offset ?? 0;
-      const limit = input.limit;
+/**
+ * One page of the lessons in a key stage + subject, grouped by unit, setting the
+ * `Link` header when there may be another page.
+ */
+async function keyStageSubjectLessons(
+  input: z.infer<typeof keyStageSubjectLessonsRequestSchema>,
+  ctx: Context,
+  unitIn: UnitIn,
+) {
+  const keyStage = decodeURIComponent(input.keyStage);
+  const subject = decodeURIComponent(input.subject);
+  const unit = input.unit || null;
 
-      const client = getClient();
+  const offset = input.offset ?? 0;
+  const limit = input.limit;
 
-      const unitFilter = unit ? `unit_slug: { _eq: $unit }` : '';
+  const client = getClient();
 
-      const query = gql`
-        query ($filter: jsonb!, $offset: Int! $limit: Int!${unit ? ', $unit: String' : ''}) {
+  const {
+    declaration,
+    where,
+    variables: unitVariables,
+  } = unitFilter(unit, unitIn);
+
+  const query = gql`
+        query ($filter: jsonb!, $offset: Int! $limit: Int!${declaration}) {
           ${unitVariantLessonsView}(
             where: {
               programme_fields: {
                 _contains: $filter
               }
               is_legacy: { _eq: false }
-              ${unitFilter}
+              ${where}
             },
             offset: $offset,
             limit: $limit,
@@ -165,97 +209,117 @@ Example: keyStage=ks3, subject=maths, unit=perimeter-and-area.`,
         }
       `;
 
-      const variables: {
-        filter: {
-          keystage_slug: string;
-          subject_slug?: string;
-          subject_parent?: string;
-        };
-        offset: number;
-        limit: number;
-        unit?: string;
-      } = {
-        filter: {
-          subject_slug: subject,
-          keystage_slug: keyStage,
-        },
-        offset,
-        limit,
-        ...(unit && { unit }),
+  const variables: {
+    filter: {
+      keystage_slug: string;
+      subject_slug?: string;
+      subject_parent?: string;
+    };
+    offset: number;
+    limit: number;
+    unit?: string;
+  } = {
+    filter: {
+      subject_slug: subject,
+      keystage_slug: keyStage,
+    },
+    offset,
+    limit,
+    ...unitVariables,
+  };
+
+  if (keyStage === 'ks4' && subject === 'science') {
+    delete variables.filter.subject_slug;
+    variables.filter.subject_parent = 'Science';
+  }
+
+  const res: UnitVariantLessonsView = await client.request(query, variables);
+
+  const lessons = res[unitVariantLessonsView];
+
+  if (lessons.length === 0) {
+    return [];
+  }
+
+  if (lessons.length === limit) {
+    const next = nextPageLink(
+      ctx.major,
+      ctx.req.url,
+      offset,
+      limit,
+      unit ? { unit } : undefined,
+    );
+
+    ctx.resHeaders.set('link', `<${next}>; rel="next"`);
+  }
+
+  // transform to be an array of the units with a list of lessons
+  const units = lessons.reduce(
+    (
+      acc,
+      {
+        unit_slug: unitSlug,
+        unit_title: unitTitle,
+        lesson_slug: lessonSlug,
+        lesson_title: lessonTitle,
+      },
+    ) => {
+      const unit = acc.find((u) => u.unitSlug === unitSlug);
+
+      // this is never true, but keeps TypeScript quiet
+      if (!lessonSlug || !lessonTitle || !unitSlug || !unitTitle) {
+        return acc;
+      }
+
+      const res = {
+        lessonSlug,
+        lessonTitle,
       };
 
-      if (keyStage === 'ks4' && subject === 'science') {
-        delete variables.filter.subject_slug;
-        variables.filter.subject_parent = 'Science';
+      if (unit) {
+        unit.lessons.push(res);
+      } else {
+        acc.push({
+          unitSlug,
+          unitTitle,
+          lessons: [res],
+        });
       }
 
-      const res: UnitVariantLessonsView = await client.request(
-        query,
-        variables,
-      );
+      return acc;
+    },
+    [] as {
+      unitSlug: string;
+      unitTitle: string;
+      lessons: { lessonSlug: string; lessonTitle: string }[];
+    }[],
+  );
 
-      const lessons = res[unitVariantLessonsView];
+  return units;
+}
 
-      if (lessons.length === 0) {
-        return [];
-      }
-
-      if (lessons.length === limit) {
-        const next = nextPageLink(
-          ctx.major,
-          ctx.req.url,
-          offset,
-          limit,
-          unit ? { unit } : undefined,
-        );
-
-        ctx.resHeaders.set('link', `<${next}>; rel="next"`);
-      }
-
-      // transform to be an array of the units with a list of lessons
-      const units = lessons.reduce(
-        (
-          acc,
-          {
-            unit_slug: unitSlug,
-            unit_title: unitTitle,
-            lesson_slug: lessonSlug,
-            lesson_title: lessonTitle,
-          },
-        ) => {
-          const unit = acc.find((u) => u.unitSlug === unitSlug);
-
-          // this is never true, but keeps TypeScript quiet
-          if (!lessonSlug || !lessonTitle || !unitSlug || !unitTitle) {
-            return acc;
-          }
-
-          const res = {
-            lessonSlug,
-            lessonTitle,
-          };
-
-          if (unit) {
-            unit.lessons.push(res);
-          } else {
-            acc.push({
-              unitSlug,
-              unitTitle,
-              lessons: [res],
-            });
-          }
-
-          return acc;
-        },
-        [] as {
-          unitSlug: string;
-          unitTitle: string;
-          lessons: { lessonSlug: string; lessonTitle: string }[];
-        }[],
-      );
-
-      return units;
-    }),
+export const getKeyStageSubjectLessons = router({
+  getKeyStageSubjectLessons: v0Procedure
+    .meta({
+      removedIn: 'v1',
+      openapi: keyStageSubjectLessonsOpenApi,
+    })
+    .input(keyStageSubjectLessonsRequestSchema)
+    .output(keyStageSubjectLessonsResponseSchema)
+    .query(({ input, ctx }) =>
+      keyStageSubjectLessons(input, ctx, 'v0-query-text'),
+    ),
+  // supersedes getKeyStageSubjectLessons from v1, which takes `unit` as a slug
+  getKeyStageSubjectLessonsV1: protectedProcedure
+    .meta({
+      openapi: {
+        ...keyStageSubjectLessonsOpenApi,
+        operationId: 'getKeyStageSubjectLessonsGetKeyStageSubjectLessons',
+      },
+    })
+    .input(keyStageSubjectLessonsRequestSchemaV1)
+    .output(keyStageSubjectLessonsResponseSchema)
+    .query(({ input, ctx }) => keyStageSubjectLessons(input, ctx, 'variables')),
 
   getKeyStageSubjectLessonRestrictions: v0Procedure
     .meta({
@@ -273,7 +337,12 @@ Example: keyStage=ks3, subject=maths, unit=perimeter-and-area.`,
     .output(checkRestrictedLessonsResponseSchema)
     .query(async ({ input, ctx }) => {
       const client = getClient();
-      const lessonSlugs = await keyStageSubjectLessonSlugs(client, input, ctx);
+      const lessonSlugs = await keyStageSubjectLessonSlugs(
+        client,
+        input,
+        ctx,
+        'v0-query-text',
+      );
 
       if (!lessonSlugs.length) {
         return {};
@@ -284,6 +353,7 @@ Example: keyStage=ks3, subject=maths, unit=perimeter-and-area.`,
       return getLessonsRestrictionStatuses(client, lessonSlugs);
     }),
   // supersedes getKeyStageSubjectLessonRestrictions from v1, adding `detailed`
+  // and taking `unit` as a slug
   getKeyStageSubjectLessonRestrictionsV1: protectedProcedure
     .meta({
       openapi: {
@@ -300,14 +370,19 @@ Pass \`detailed=true\` to get, for each lesson, the restriction status of every 
       },
     })
     .input(
-      keyStageSubjectLessonsRequestSchema.extend({
+      keyStageSubjectLessonsRequestSchemaV1.extend({
         detailed: detailedQuerySchema,
       }),
     )
     .output(checkRestrictedLessonsAnyResponseSchema)
     .query(async ({ input, ctx }) => {
       const client = getClient();
-      const lessonSlugs = await keyStageSubjectLessonSlugs(client, input, ctx);
+      const lessonSlugs = await keyStageSubjectLessonSlugs(
+        client,
+        input,
+        ctx,
+        'variables',
+      );
 
       if (!lessonSlugs.length) {
         return {};
