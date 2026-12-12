@@ -100,7 +100,7 @@ Notes
 | GET    | `/swagger.json`                                             | [`src/lib/api/swaggerRoute.ts`](../src/lib/api/swaggerRoute.ts#L7)                                                                                                                                                   |
 | GET    | `/threads`                                                  | [`src/lib/handlers/threads/threads.ts`](../src/lib/handlers/threads/threads.ts#L31)                                                                                                                                                    |
 | GET    | `/threads/{threadSlug}/units`                               | [`src/lib/handlers/threads/threads.ts`](../src/lib/handlers/threads/threads.ts#L69)                                                                                                                                                    |
-| GET    | `/units/{unit}/summary`                                     | [`src/lib/handlers/units/units.ts`](../src/lib/handlers/units/units.ts#L41)                                                                                                                                                            |
+| GET    | `/units/{unit}/summary`                                     | [`src/lib/handlers/units/units.ts`](../src/lib/handlers/units/units.ts#L42)                                                                                                                                                            |
 
 ## Other API routes
 
