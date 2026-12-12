@@ -10,7 +10,6 @@ actions to a full commit SHA with the version in a trailing comment, and accepts
 | [`lint.yml`](lint.yml)        | Pull requests to `main`; manually                           | `pnpm lint` (ESLint + `tsc --noEmit`) and `pnpm format:check`.                |
 | [`commitlint.yml`](commitlint.yml) | Pull requests to `main`; manually                      | Lints every commit message in the PR range. The scope decides whether a change is released, so husky alone is not enough. |
 | [`dependency-review.yml`](dependency-review.yml) | Pull requests to `main`; manually         | Blocks dependencies with high-severity advisories or incompatible copyleft licences at review time, rather than after merge. |
-| [`codeql.yml`](codeql.yml)    | Pull requests and pushes to `main`; Mondays 05:00 UTC; manually | CodeQL static analysis of the TypeScript and of the workflow files themselves, with the `security-and-quality` query suite. Results appear under the Security tab. |
 | [`link-check.yml`](link-check.yml) | Pull requests touching Markdown; Mondays 07:00 UTC; manually | Checks every link in every Markdown file, including anchors. Fails the build on a broken link. |
 | [`terraform_checks.yml`](terraform_checks.yml) | Pushes and PRs touching `infrastructure/`; manually | `terraform fmt`/`validate`/`tflint` via `oaknational/oak-terraform-actions`. |
 | [`terraform_vercel_drift.yml`](terraform_vercel_drift.yml) | Pushes to `main` touching `infrastructure/`; manually | Detects drift between Terraform state and the live Vercel project, and reports to Slack. |
@@ -32,10 +31,6 @@ being required:
 
 `link-check` is deliberately not required: it also runs on a schedule against
 live external sites, which should not be able to block an unrelated merge.
-
-`codeql` is not required either, for now. Its check names carry the matrix
-language — `analyse (javascript-typescript)` and `analyse (actions)` — so both
-must be added by name if it is ever made a required check.
 
 ## Releases
 
