@@ -45,10 +45,10 @@ async function keyStageSubjectLessonSlugs(
   const offset = input.offset ?? 0;
   const limit = input.limit;
 
-  const unitFilter = unit ? `unit_slug: {_eq: "${unit}"}` : '';
+  const unitFilter = unit ? `unit_slug: { _eq: $unit }` : '';
 
   const query = gql`
-      query ($filter: jsonb!, $offset: Int! $limit: Int!) {
+      query ($filter: jsonb!, $offset: Int! $limit: Int!${unit ? ', $unit: String' : ''}) {
         ${unitVariantLessonsView}(
           where: {
             programme_fields: {
@@ -74,6 +74,7 @@ async function keyStageSubjectLessonSlugs(
     };
     offset: number;
     limit: number;
+    unit?: string;
   } = {
     filter: {
       subject_slug: subject,
@@ -81,6 +82,7 @@ async function keyStageSubjectLessonSlugs(
     },
     offset,
     limit,
+    ...(unit && { unit }),
   };
 
   if (keyStage === 'ks4' && subject === 'science') {
@@ -139,10 +141,10 @@ Example: keyStage=ks3, subject=maths, unit=perimeter-and-area.`,
 
       const client = getClient();
 
-      const unitFilter = unit ? `unit_slug: {_eq: "${unit}"}` : '';
+      const unitFilter = unit ? `unit_slug: { _eq: $unit }` : '';
 
       const query = gql`
-        query ($filter: jsonb!, $offset: Int! $limit: Int!) {
+        query ($filter: jsonb!, $offset: Int! $limit: Int!${unit ? ', $unit: String' : ''}) {
           ${unitVariantLessonsView}(
             where: {
               programme_fields: {
@@ -171,6 +173,7 @@ Example: keyStage=ks3, subject=maths, unit=perimeter-and-area.`,
         };
         offset: number;
         limit: number;
+        unit?: string;
       } = {
         filter: {
           subject_slug: subject,
@@ -178,6 +181,7 @@ Example: keyStage=ks3, subject=maths, unit=perimeter-and-area.`,
         },
         offset,
         limit,
+        ...(unit && { unit }),
       };
 
       if (keyStage === 'ks4' && subject === 'science') {

@@ -43,16 +43,15 @@ export async function getAllSubjects(
   client: GraphQLClient,
   subjectPhaseFilter?: string,
 ): Promise<SlimSequenceResult[]> {
-  let slugFilter = '';
-  if (subjectPhaseFilter) {
-    const { subjectSlug } = parseSubjectPhaseSlug(subjectPhaseFilter);
-    slugFilter = `slug: { _eq: "${subjectSlug}" }`;
-  } else {
-    slugFilter = `slug: { _in: ${JSON.stringify(subjectSlugs)} }`;
-  }
+  const subjectSlug = subjectPhaseFilter
+    ? parseSubjectPhaseSlug(subjectPhaseFilter).subjectSlug
+    : undefined;
+  const slugFilter = subjectSlug
+    ? 'slug: { _eq: $subjectSlug }'
+    : `slug: { _in: ${JSON.stringify(subjectSlugs)} }`;
 
   const query = gql`
-    query ($currentCycle: String!) @cached(ttl: 300) {
+    query ($currentCycle: String!${subjectSlug ? ', $subjectSlug: String!' : ''}) @cached(ttl: 300) {
       ${subjectPhaseView}(
         where: {
           cycle: { _eq: $currentCycle }
@@ -72,6 +71,7 @@ export async function getAllSubjects(
 
   const res: SubjectPhaseView = await client.request(query, {
     currentCycle,
+    ...(subjectSlug && { subjectSlug }),
   });
 
   let reply = res[subjectPhaseView].map(phaseToSequences).flat();
