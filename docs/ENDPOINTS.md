@@ -22,6 +22,8 @@ Notes
 	response altogether. The subject allow-list is `isSubjectAllowed` in
 	[`src/lib/queryGate.ts`](../src/lib/queryGate.ts), which the gate applies
 	first.
+- `/units/{unit}/summary` answers `404` in the same way for a unit whose
+	subject is not on that allow-list.
 - From `/api/v1`, both check-restricted endpoints
 	(`POST /lessons/check-restricted` and
 	`GET /key-stages/{keyStage}/subject/{subject}/check-restricted`) take a
