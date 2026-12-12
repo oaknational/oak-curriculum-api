@@ -22,6 +22,8 @@ Notes
 	response altogether. The subject allow-list is `isSubjectAllowed` in
 	[`src/lib/queryGate.ts`](../src/lib/queryGate.ts), which the gate applies
 	first.
+- `/units/{unit}/summary` answers `404` in the same way for a unit whose
+	subject is not on that allow-list.
 - From `/api/v1`, both check-restricted endpoints
 	(`POST /lessons/check-restricted` and
 	`GET /key-stages/{keyStage}/subject/{subject}/check-restricted`) take a
@@ -98,7 +100,7 @@ Notes
 | GET    | `/swagger.json`                                             | [`src/lib/api/swaggerRoute.ts`](../src/lib/api/swaggerRoute.ts#L7)                                                                                                                                                   |
 | GET    | `/threads`                                                  | [`src/lib/handlers/threads/threads.ts`](../src/lib/handlers/threads/threads.ts#L31)                                                                                                                                                    |
 | GET    | `/threads/{threadSlug}/units`                               | [`src/lib/handlers/threads/threads.ts`](../src/lib/handlers/threads/threads.ts#L69)                                                                                                                                                    |
-| GET    | `/units/{unit}/summary`                                     | [`src/lib/handlers/units/units.ts`](../src/lib/handlers/units/units.ts#L41)                                                                                                                                                            |
+| GET    | `/units/{unit}/summary`                                     | [`src/lib/handlers/units/units.ts`](../src/lib/handlers/units/units.ts#L42)                                                                                                                                                            |
 
 ## Other API routes
 
