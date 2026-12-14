@@ -9,6 +9,7 @@ import {
   sequenceViewWhereInput,
 } from 'lib/owaClient';
 import { errorResponses } from '@/lib/errorResponses';
+import { isSubjectAllowed } from '@/lib/queryGate';
 
 import {
   doesUnitExist,
@@ -148,7 +149,17 @@ Not for: listing every unit in a key stage + subject (GET /key-stages/{keyStage}
         });
       }
 
-      const sequenceData = [...res[sequenceView]].sort(
+      // validate the subject: rows of one unit slug can be of more than one
+      // subject, so keep those of a subject this API serves before picking
+      const servedRows = res[sequenceView].filter((row) =>
+        isSubjectAllowed(row.subject_slug),
+      );
+
+      if (servedRows.length === 0) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Unit not found' });
+      }
+
+      const sequenceData = [...servedRows].sort(
         sortSequencesByProgrammeSpecificity,
       )[0];
 

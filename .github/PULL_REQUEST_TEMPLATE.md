@@ -27,5 +27,6 @@ If you are outside Oak, please send feedback through the form in CONTRIBUTING.md
 
 ## Breaking change?
 
-<!-- The public API is v0. If this breaks a consumer, say so here and explain
-     the migration, and use a `!` in the commit subject. -->
+<!-- The public API is served at /api/v1; /api/v0 is frozen. If this breaks a
+     consumer, say so here and explain the migration, and use a
+     `BREAKING CHANGE:` footer. -->
