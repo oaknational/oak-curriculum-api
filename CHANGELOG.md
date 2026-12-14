@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.0](https://github.com/oaknational/oak-curriculum-api/compare/v1.3.3...v1.4.0) (2026-12-14)
+
+### Features
+
+* validate the unit filter as a slug from v1 ([6cb1665](https://github.com/oaknational/oak-curriculum-api/commit/6cb16651ba5ba719dd7bc1afb4e77085ff820d09))
+
 ## [1.3.3](https://github.com/oaknational/oak-curriculum-api/compare/v1.3.2...v1.3.3) (2026-12-14)
 
 ### Bug Fixes
