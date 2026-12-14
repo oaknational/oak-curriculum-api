@@ -39,6 +39,13 @@ Notes
 	equipment and resources needed to teach the lesson, taken from the first
 	entry of the lesson view's `lessonEquipmentAndResources`, or `null` when
 	there are none. `/api/v0` is frozen and leaves the field out.
+- From `/api/v1`, the `unit` query parameter of
+	`GET /key-stages/{keyStage}/subject/{subject}/lessons` and
+	`GET /key-stages/{keyStage}/subject/{subject}/check-restricted` must be a
+	unit slug (`unitSlugSchema` in
+	[`src/lib/handlers/commonTypes.ts`](../src/lib/handlers/commonTypes.ts)),
+	and any other value gets `400`. `/api/v0` accepts any string. On both, an
+	empty `unit` reads as no filter.
 - `/lessons/{lesson}/assets/{type}` never returns the file body itself. It
 	responds `302` for every asset type: `video` redirects to the CDN, and every
 	other type redirects to a signed Google Cloud Storage URL valid for 15 minutes
@@ -68,9 +75,9 @@ Notes
 | ------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | GET    | `/key-stages`                                               | [`src/lib/handlers/keyStages/keyStages.ts`](../src/lib/handlers/keyStages/keyStages.ts#L14)                                                                                                                                            |
 | GET    | `/key-stages/{keyStage}/subject/{subject}/assets`           | [`src/lib/handlers/assets/assets.ts`](../src/lib/handlers/assets/assets.ts#L350)                                                                                                                                                       |
-| GET    | `/key-stages/{keyStage}/subject/{subject}/lessons`          | [`src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts`](../src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts#L123)                                                                                        |
+| GET    | `/key-stages/{keyStage}/subject/{subject}/lessons`          | [`src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts`](../src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts#L261) (v0); v1 twin at [L270](../src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts#L270), which takes `unit` as a slug |
 | GET    | `/key-stages/{keyStage}/subject/{subject}/questions`        | [`src/lib/handlers/questions/questions.ts`](../src/lib/handlers/questions/questions.ts#L264)                                                                                                                                           |
-| GET    | `/key-stages/{keyStage}/subject/{subject}/check-restricted` | [`src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts`](../src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts#L268) (v0); v1 twin at [L294](../src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts#L294), which takes `detailed`                                                                                       |
+| GET    | `/key-stages/{keyStage}/subject/{subject}/check-restricted` | [`src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts`](../src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts#L281) (v0); v1 twin at [L309](../src/lib/handlers/keyStageSubjectLessons/keyStageSubjectLessons.ts#L309), which takes `detailed` and `unit` as a slug                                                                                       |
 | GET    | `/key-stages/{keyStage}/subject/{subject}/units`            | [`src/lib/handlers/allKeyStageAndSubjectUnits/allKeyStageAndSubjectUnits.ts`](../src/lib/handlers/allKeyStageAndSubjectUnits/allKeyStageAndSubjectUnits.ts#L21)                                                                        |
 | GET    | `/keywords`                                                 | [`src/lib/handlers/keywords/keywords.ts`](../src/lib/handlers/keywords/keywords.ts#L17)                                                                                                                                                |
 | POST   | `/lessons/check-restricted`                                 | [`src/lib/handlers/lesson/lesson.ts`](../src/lib/handlers/lesson/lesson.ts#L73) (v0); v1 twin at [L95](../src/lib/handlers/lesson/lesson.ts#L95), which takes `detailed`                                                                                                                                                        |

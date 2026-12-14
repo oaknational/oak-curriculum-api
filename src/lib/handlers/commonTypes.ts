@@ -58,6 +58,16 @@ export const lessonTitleSchema = z.string().meta({
   example: 'Plotting non-integer coordinates',
 });
 
+// Lower-case letters and digits in words joined by single hyphens. A unit
+// option's slug ends in `-<digits>`, e.g. 'perimeter-and-area-123'.
+export const unitSlugSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .meta({
+    description: 'The unit slug',
+    example: 'perimeter-and-area',
+  });
+
 export const programmeSlugSchema = z.string().meta({
   description: 'The programme slug identifier',
   example: 'maths-secondary-year-8',
