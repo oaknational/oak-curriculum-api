@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.3](https://github.com/oaknational/oak-curriculum-api/compare/v1.3.2...v1.3.3) (2026-12-14)
+
+### Bug Fixes
+
+* pass the unit filter as a GraphQL variable ([8dd7d18](https://github.com/oaknational/oak-curriculum-api/commit/8dd7d182917dfcd52b1bd5f5f0634e609aff84d1))
+
 ## [1.3.2](https://github.com/oaknational/oak-curriculum-api/compare/v1.3.1...v1.3.2) (2026-12-08)
 
 ### Bug Fixes
