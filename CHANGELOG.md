@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.4.1](https://github.com/oaknational/oak-curriculum-api/compare/v1.4.0...v1.4.1) (2026-12-14)
+
+### Bug Fixes
+
+* apply the subject allow-list to the unit summary ([2b64ac2](https://github.com/oaknational/oak-curriculum-api/commit/2b64ac22514beedf1845fb50f5fba5b2725f4c4f))
+
 ## [1.4.0](https://github.com/oaknational/oak-curriculum-api/compare/v1.3.3...v1.4.0) (2026-12-14)
 
 ### Features
